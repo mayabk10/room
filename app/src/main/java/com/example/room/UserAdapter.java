@@ -40,7 +40,7 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.UserViewHolder
     @Override
     public void onBindViewHolder(@NonNull UserViewHolder holder, int position) {
         holder.userName.setText(users.get(position).getName());
-        holder.userId.setText(String.valueOf(users.get(position).getId()));
+        holder.userId.setText(String.valueOf(users.get(position).getId())) ;
 
     }
 
