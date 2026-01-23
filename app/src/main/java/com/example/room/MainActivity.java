@@ -2,21 +2,18 @@ package com.example.room;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.renderscript.Sampler;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
-import androidx.room.Insert;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
@@ -28,8 +25,10 @@ public class MainActivity extends AppCompatActivity {
         private EditText editChangeName;
         private EditText editChangeId;
         private EditText editEraseId;
-        private TextView textView;
+
         private Button button;
+    private RecyclerView customerRc;
+    private UserAdapter userAdapter;
 
 
     @Override
@@ -43,9 +42,14 @@ public class MainActivity extends AppCompatActivity {
         editAddName= findViewById(R.id.editAddName);
         editChangeName = findViewById(R.id.editChangeName);
         editChangeId = findViewById(R.id.editChangeId);
-        textView = findViewById(R.id.textView4);
+
         editEraseId = findViewById(R.id.editEraseId);
         button = findViewById(R.id.button);
+        customerRc= findViewById(R.id.recyclerView);
+        customerRc.setLayoutManager(new LinearLayoutManager(this));
+        userAdapter = new UserAdapter(new ArrayList<>());
+
+        customerRc.setAdapter(userAdapter);
         DB db =DB.getDatabase(this);
         UserDao userDao = db.userDao();
         OrdersDao ordersDao = db.ordersDao();
@@ -53,7 +57,7 @@ public class MainActivity extends AppCompatActivity {
         users.observe(this, new Observer<List<User>>() {
             @Override
             public void onChanged(List<User> users) {
-                textView.setText(users.toString());
+                userAdapter.setUsers(users);
             }
         });
         button.setOnClickListener(new View.OnClickListener() {
