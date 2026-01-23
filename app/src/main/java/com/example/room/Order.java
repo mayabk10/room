@@ -33,8 +33,13 @@ private Button buttonAddDate;
 private Button buttonAdd;
 private TextView textView;
 private Button button2;
+private Button pickDateAddBtn;
+private Button pickDateChangeBtn;
     long dateFromAddDatePicker;
+    long dateFromChangeDatePicker;
 
+   private String dateAdd;
+    private String dateChange;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,11 +51,11 @@ private Button button2;
       editEraseId = findViewById(R.id.editEraseId);
       buttonErase = findViewById(R.id.buttonErase);
       buttonEraseAll = findViewById(R.id.buttonEraseAll);
-      buttonChangeDate = findViewById(R.id.buttonChangeDate);
       buttonChange = findViewById(R.id.buttonChange);
-      buttonAddDate = findViewById(R.id.buttonAddDate);
         textView = findViewById(R.id.textView4);
         buttonAdd = findViewById(R.id.buttonAdd);
+        pickDateAddBtn = findViewById(R.id.buttonAddDate);
+        pickDateChangeBtn = findViewById(R.id.buttonChangeDate);
         button2 = findViewById(R.id.button2);
         DB db =DB.getDatabase(this);
         UserDao userDao = db.userDao();
@@ -78,12 +83,64 @@ private Button button2;
                     public void run() {
                         User user = userDao.getName(Integer.parseInt(editAddUserId.getText().toString()));
                         if(user!=null){
-                        Orders orders = new Orders();
+                        Orders orders = new Orders(Integer.parseInt(editAddUserId.getText().toString()),dateAdd);
                         ordersDao.Insert(orders);
                     }
                     }
                 });
 
+            }
+        });
+        pickDateAddBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                int year=0 ;
+                int month=0;
+                int day =0;
+                DatePickerDialog datePickerDialog = new
+                        DatePickerDialog(Order.this, new DatePickerDialog.OnDateSetListener() {
+                            @Override
+
+                            public void onDateSet(DatePicker view, int selectedYear,
+                                                  int selectedMonth, int selectedDay) {
+                                Calendar calendar = Calendar.getInstance();
+                                calendar.set(selectedYear, selectedMonth,
+                                        selectedDay);
+                                dateFromAddDatePicker = calendar.getTimeInMillis();
+                                String date = String.valueOf(selectedDay) +"." +
+                                        String.valueOf(selectedMonth+1) +
+                                        "." + String.valueOf(selectedYear);
+                                pickDateAddBtn.setText(date);
+                                dateAdd = date;
+                            }
+                        },year, month, day);
+                datePickerDialog.show();
+            }
+        });
+        pickDateChangeBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                int year=0 ;
+                int month=0;
+                int day =0;
+                DatePickerDialog datePickerDialog = new
+                        DatePickerDialog(Order.this, new DatePickerDialog.OnDateSetListener() {
+                    @Override
+
+                    public void onDateSet(DatePicker view, int selectedYear,
+                                          int selectedMonth, int selectedDay) {
+                        Calendar calendar = Calendar.getInstance();
+                        calendar.set(selectedYear, selectedMonth,
+                                selectedDay);
+                        dateFromChangeDatePicker = calendar.getTimeInMillis();
+                        String date = String.valueOf(selectedDay) +"." +
+                                String.valueOf(selectedMonth+1) +
+                                "." + String.valueOf(selectedYear);
+                        pickDateChangeBtn.setText(date);
+                        dateChange= date;
+                    }
+                },year, month, day);
+                datePickerDialog.show();
             }
         });
 
@@ -95,7 +152,7 @@ private Button button2;
                     public void run(){
                         User user = userDao.getName(Integer.parseInt(editChangeUserId.getText().toString()));
                         if(user!=null){
-                        Orders orders = new Orders(Integer.parseInt(editChangeOrderId.getText().toString()),Integer.parseInt(editChangeUserId.getText().toString()));
+                        Orders orders = new Orders(Integer.parseInt(editChangeOrderId.getText().toString()),Integer.parseInt(editChangeUserId.getText().toString()),dateChange);
                         ordersDao.update(orders);
                     }
                     }

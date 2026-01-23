@@ -29,8 +29,13 @@ public class Orders {
     public Orders(int userId){
         this.userId = userId;
     }
-    public Orders(int orderId, int userId){
+    public  Orders(int userId,String date){
+        this.userId= userId;
+        this.date = date;
+    }
+    public Orders(int orderId, int userId,String date){
         this.id = orderId;
         this.userId = userId;
+        this.date = date;
     }
 }
