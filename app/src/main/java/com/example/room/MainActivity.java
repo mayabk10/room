@@ -26,7 +26,7 @@ public class MainActivity extends AppCompatActivity {
         private EditText editChangeId;
         private EditText editEraseId;
 
-        private Button button;
+        private Button button ;
     private RecyclerView customerRc;
     private UserAdapter userAdapter;
 
