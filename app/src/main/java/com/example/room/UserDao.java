@@ -15,6 +15,9 @@ public interface UserDao {
     LiveData<List<User>> getAll();
     @Query("SELECT * FROM user WHERE id =:id")
     User getName(int id);
+
+    @Query("SELECT * FROM user WHERE UserName=:name ")
+    public abstract LiveData<List<User>> getFromName(String name);
     @Insert
     void Insert(User user);
 

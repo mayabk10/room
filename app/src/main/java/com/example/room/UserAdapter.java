@@ -6,18 +6,40 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
 
-public class UserAdapter extends RecyclerView.Adapter<UserAdapter.UserViewHolder> {
+public class UserAdapter extends ListAdapter<User, UserAdapter.UserViewHolder> {
     private List<User> users;
-    public UserAdapter(List<User> users) {
+    public interface OnUserClickListener{
+        void onUserClick(User user);
+    }
+    private OnUserClickListener onUserClickListener;
+    public UserAdapter(List<User> users, OnUserClickListener onUserClickListener) {
+        super(new DiffUtil.ItemCallback<User>() {
+            @Override
+            public boolean areItemsTheSame(@NonNull User oldItem, @NonNull User newItem) {
+                return oldItem.getId()== newItem.getId();
+            }
+
+            @Override
+            public boolean areContentsTheSame(@NonNull User oldItem, @NonNull User newItem) {
+                return oldItem.getName().equals(newItem.getName())&& oldItem.getId()== newItem.getId();
+            }
+        });
         this.users = users;
+        this.onUserClickListener = onUserClickListener;
     }
     public void setUsers(List<User> users) {
         this.users = users;
-        notifyDataSetChanged();
+        submitList(users);
+    }
+
+    public List<User> getUsers() {
+        return users;
     }
 
     public class UserViewHolder extends RecyclerView.ViewHolder {
@@ -34,7 +56,16 @@ public class UserAdapter extends RecyclerView.Adapter<UserAdapter.UserViewHolder
     public UserViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             View view = LayoutInflater.from(parent.getContext())
                     .inflate(R.layout.user_item, parent, false);
-            return new UserViewHolder(view);
+            UserViewHolder userViewHolder = new UserViewHolder(view);
+            view.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    int adaptorPosition = userViewHolder.getAbsoluteAdapterPosition();
+                    User user = users.get(adaptorPosition);
+                    onUserClickListener.onUserClick(user);
+                }
+            });
+            return  userViewHolder;
     }
 
     @Override
